@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تسيير صالة البلايستيشن</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif;padding:18px}
+h1{text-align:center;color:#35d399}
+h2{font-size:19px}
+.card{background:#1e293b;padding:16px;border-radius:14px;margin:14px 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#26364d;padding:16px;border-radius:12px;text-align:center}
+.number{font-size:25px;color:#34d399;font-weight:bold;margin-top:8px}
+button{border:0;border-radius:9px;padding:13px;margin:4px;font-size:15px;font-weight:bold;cursor:pointer}
+.btn{background:#059669;color:white}
+.btn2{background:#2563eb;color:white}
+.danger{background:#dc2626;color:white}
+input{width:90px;padding:10px;border-radius:8px;border:0;margin:5px}
+.console{text-align:center}
+.console h2{color:#38bdf8}
+.history{font-size:14px;line-height:2;border-bottom:1px solid #475569;padding:7px}
+</style>
+</head>
+<body>
+
+<h1>🎮 تسيير صالة البلايستيشن</h1>
+<p style="text-align:center">إدارة الماتشات والمداخيل</p>
+
+<div class="stats">
+ <div class="stat">مداخيل اليوم
+  <div class="number" id="total">0 دج</div>
+ </div>
+ <div class="stat">عدد الماتشات
+  <div class="number" id="matches">0</div>
+ </div>
+</div>
+
+<div class="card">
+<h2>🎮 الأجهزة</h2>
+<div id="devices"></div>
+</div>
+
+<div class="card">
+<h2>⚙️ تغيير الأسعار</h2>
+<label>سعر الماتش للاعبين:</label>
+<input id="price2" type="number" min="0">
+دج
+<br>
+<label>سعر الماتش لأربعة لاعبين:</label>
+<input id="price4" type="number" min="0">
+دج
+<br>
+<button class="btn2" onclick="savePrices()">حفظ الأسعار</button>
+</div>
+
+<div class="card">
+<h2>📋 سجل اليوم</h2>
+<div id="history"></div>
+<button class="danger" onclick="undo()">التراجع عن آخر ماتش</button>
+</div>
+
+<div class="card">
+<h2>📅 التاريخ</h2>
+<div id="today"></div>
+</div>
+
+<script>
+const today = new Date().toLocaleDateString('en-CA');
+let data = JSON.parse(localStorage.getItem('psdata') || '{}');
+let prices = JSON.parse(localStorage.getItem('psprices') || '{"2":50,"4":100}');
+
+if(!data[today]) data[today]={transactions:[]};
+
+function save(){
+ localStorage.setItem('psdata',JSON.stringify(data));
+ render();
+}
+
+function savePrices(){
+ prices={
+  2:Math.max(0,Number(document.getElementById('price2').value)),
+  4:Math.max(0,Number(document.getElementById('price4').value))
+ };
+ localStorage.setItem('psprices',JSON.stringify(prices));
+ alert('تم حفظ الأسعار');
+}
+
+function addMatch(device,players){
+ let price=prices[players];
+ data[today].transactions.push({
+  device,players,price,
+  time:new Date().toLocaleTimeString('ar-DZ')
+ });
+ save();
+}
+
+function undo(){
+ let list=data[today].transactions;
+ if(!list.length)return alert('لا يوجد ماتش للتراجع');
+ if(confirm('هل تريد حذف آخر ماتش؟')){
+  list.pop();
+  save();
+ }
+}
+
+function render(){
+ let list=data[today].transactions;
+ let total=list.reduce((s,t)=>s+t.price,0);
+ document.getElementById('total').textContent=total+' دج';
+ document.getElementById('matches').textContent=list.length;
+ document.getElementById('today').textContent=today;
+ document.getElementById('price2').value=prices[2];
+ document.getElementById('price4').value=prices[4];
+
+ let html='';
+ for(let i=1;i<=4;i++){
+  let count=list.filter(t=>t.device===i).length;
+  let sum=list.filter(t=>t.device===i).reduce((s,t)=>s+t.price,0);
+  html+=`<div class="card console">
+  <h2>PlayStation ${i}</h2>
+  <p>الماتشات: ${count} | المداخيل: ${sum} دج</p>
+  <button class="btn" onclick="addMatch(${i},2)">لاعبين - ${prices[2]} دج</button>
+  <button class="btn2" onclick="addMatch(${i},4)">4 لاعبين - ${prices[4]} دج</button>
+  </div>`;
+ }
+ document.getElementById('devices').innerHTML=html;
+
+ document.getElementById('history').innerHTML=
+ list.length ? [...list].reverse().map(t=>
+ `<div class="history">PS ${t.device} | ${t.players} لاعبين | ${t.price} دج | ${t.time}</div>`
+ ).join('') : 'لا توجد ماتشات اليوم';
+}
+render();
+</script>
+</body>
+</html>
