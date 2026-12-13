@@ -142,8 +142,27 @@ function stopAlarm(){
 
 function notifyEnd(device){
  beep();
- alert('انتهى وقت الماتش! 🎮\nPlayStation '+device);
- stopAlarm();
+
+ let old = document.getElementById('alarmBox');
+ if(old) old.remove();
+
+ document.body.insertAdjacentHTML('beforeend', `
+  <div id="alarmBox" style="
+   position:fixed;inset:0;z-index:99999;
+   background:#000d;display:flex;
+   align-items:center;justify-content:center;
+   padding:20px;text-align:center">
+   <div style="background:#1e293b;padding:30px;border-radius:18px;color:white">
+    <h2 style="color:#facc15">⏰ انتهى وقت الماتش!</h2>
+    <p>PlayStation ${device}</p>
+    <button onclick="stopAlarm()" style="
+     background:#dc2626;color:white;padding:15px 25px;
+     border:0;border-radius:10px;font-size:18px">
+     إيقاف البيب
+    </button>
+   </div>
+  </div>
+ `);
 }
 
 function startMatch(device,players){
