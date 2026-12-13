@@ -97,24 +97,53 @@ function formatTime(ms){
  return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
 }
 
+let alarmTimer = null;
+let alarmContext = null;
+
 function beep(){
+ if(alarmTimer) return;
+
  try{
-  let ctx=new (window.AudioContext||window.webkitAudioContext)();
-  let osc=ctx.createOscillator();
-  let gain=ctx.createGain();
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-  osc.frequency.value=880;
-  gain.gain.value=0.3;
-  osc.start();
-  osc.stop(ctx.currentTime+1);
+  alarmContext = new (window.AudioContext || window.webkitAudioContext)();
+  if(alarmContext.state === "suspended") alarmContext.resume();
+
+  function playTone(){
+   if(!alarmContext || alarmContext.state === "closed") return;
+   let osc = alarmContext.createOscillator();
+   let gain = alarmContext.createGain();
+   osc.connect(gain);
+   gain.connect(alarmContext.destination);
+   osc.frequency.value = 880;
+   gain.gain.value = 0.3;
+   osc.start();
+   osc.stop(alarmContext.currentTime + 0.5);
+  }
+
+  playTone();
+  alarmTimer = setInterval(playTone, 1000);
  }catch(e){}
- if(navigator.vibrate) navigator.vibrate([500,200,500,200,1000]);
+
+ if(navigator.vibrate){
+  navigator.vibrate([500,200,500,200,1000]);
+ }
+}
+
+function stopAlarm(){
+ if(alarmTimer){
+  clearInterval(alarmTimer);
+  alarmTimer = null;
+ }
+ if(navigator.vibrate) navigator.vibrate(0);
+ if(alarmContext && alarmContext.state !== "closed"){
+  alarmContext.close();
+  alarmContext = null;
+ }
 }
 
 function notifyEnd(device){
  beep();
- alert('انتهى وقت الماتش! 🎮\\nPlayStation '+device);
+ alert('انتهى وقت الماتش! 🎮\nPlayStation '+device);
+ stopAlarm();
 }
 
 function startMatch(device,players){
