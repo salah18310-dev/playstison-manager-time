@@ -33,6 +33,8 @@ jobs:
         run: |
           cordova create build com.salah.playstation "PlayStation Manager"
           cp index.html build/www/index.html
+          cp -R assets build/www/assets
+          cp gaming-bg.svg build/www/gaming-bg.svg
           cd build
           cordova platform add android
 

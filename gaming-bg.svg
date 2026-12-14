@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1600">
+<defs>
+<linearGradient id="b" x2="1" y2="1"><stop stop-color="#020719"/><stop offset=".5" stop-color="#09265d"/><stop offset="1" stop-color="#19052f"/></linearGradient>
+<radialGradient id="g"><stop stop-color="#087bff" stop-opacity=".8"/><stop offset="1" stop-color="#087bff" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="900" height="1600" fill="url(#b)"/>
+<circle cx="120" cy="300" r="450" fill="url(#g)"/>
+<circle cx="800" cy="950" r="500" fill="url(#g)"/>
+<g fill="none" stroke="#168dff" stroke-width="12" opacity=".7">
+<path d="M80 180l55-95 55 95z"/><circle cx="330" cy="120" r="48"/>
+<path d="M470 70l90 90m0-90l-90 90M690 70h90v90h-90z"/>
+</g>
+<g transform="translate(450 450)" fill="#02091d" stroke="#168dff" stroke-width="12" opacity=".45">
+<path d="M-270 5Q-250-110-160-120L-85-80H85L160-120Q250-110 270 5L300 180Q305 260 230 245L110 145H-110L-230 245Q-305 260-300 180Z"/>
+<path d="M-185-5h90M-140-50v90" stroke-width="18"/>
+<circle cx="160" cy="-5" r="22"/><circle cx="210" cy="45" r="22"/>
+</g>
+<g transform="translate(450 1100)" opacity=".35" fill="#030817" stroke="#6b5cff" stroke-width="12">
+<rect x="-220" y="-260" width="440" height="520" rx="38"/>
+</g>
+<path d="M0 1450Q220 1380 450 1450T900 1450V1600H0Z" fill="#020817" opacity=".8"/>
+</svg>
