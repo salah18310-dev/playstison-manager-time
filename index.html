@@ -275,15 +275,17 @@ function formatTime(ms){
 let alarmTimer = null;
 let alarmContext = null;
 
+let alarmStopped = false;
+
 function beep(){
  if(alarmTimer) return;
+ alarmStopped = false;
 
  try{
   alarmContext = new (window.AudioContext || window.webkitAudioContext)();
-  if(alarmContext.state === "suspended") alarmContext.resume();
 
   function playTone(){
-   if(!alarmContext || alarmContext.state === "closed") return;
+   if(alarmStopped || !alarmContext || alarmContext.state === "closed") return;
    let osc = alarmContext.createOscillator();
    let gain = alarmContext.createGain();
    osc.connect(gain);
@@ -294,25 +296,34 @@ function beep(){
    osc.stop(alarmContext.currentTime + 0.5);
   }
 
+  if(alarmContext.state === "suspended") alarmContext.resume();
   playTone();
   alarmTimer = setInterval(playTone, 1000);
  }catch(e){}
 
- if(navigator.vibrate){
+ if(navigator.vibrate && !alarmStopped){
   navigator.vibrate([500,200,500,200,1000]);
  }
 }
 
 function stopAlarm(){
+ alarmStopped = true;
+
  if(alarmTimer){
   clearInterval(alarmTimer);
   alarmTimer = null;
  }
+
  if(navigator.vibrate) navigator.vibrate(0);
- if(alarmContext && alarmContext.state !== "closed"){
-  alarmContext.close();
+
+ if(alarmContext){
+  let ctx = alarmContext;
   alarmContext = null;
+  if(ctx.state !== "closed") ctx.close();
  }
+
+ let box = document.getElementById('alarmBox');
+ if(box) box.remove();
 }
 
 function notifyEnd(device){
